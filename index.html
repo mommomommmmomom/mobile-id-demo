@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+  />
+
+  <title>모바일신분증</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      background: #f2f2f2;
+      color: #111;
+      font-family:
+        -apple-system,
+        BlinkMacSystemFont,
+        "Apple SD Gothic Neo",
+        "Noto Sans KR",
+        sans-serif;
+    }
+
+    body {
+      overflow-x: hidden;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      padding: 0;
+      background: transparent;
+    }
+
+    /* =========================
+       메인 화면
+    ========================= */
+
+    #mainScreen {
+      min-height: 100vh;
+      background: #f2f2f2;
+    }
+
+    /* 상단바 */
+
+    .navbar {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 17px;
+      background: #f2f2f2;
+    }
+
+    .nav-button {
+      width: 42px;
+      height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .nav-title {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -1.1px;
+    }
+
+    .back-arrow {
+      width: 12px;
+      height: 12px;
+      border-left: 2.4px solid #111;
+      border-bottom: 2.4px solid #111;
+      transform: rotate(45deg);
+      margin-left: 5px;
+    }
+
+    .hamburger {
+      width: 23px;
+      height: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .hamburger span {
+      width: 23px;
+      height: 2.3px;
+      border-radius: 5px;
+      background: #111;
+    }
+
+    /* =========================
+       탭
+    ========================= */
+
+    .tabs {
+      height: 60px;
+      display: flex;
+      background: #f2f2f2;
+    }
+
+    .tab {
+      position: relative;
+      width: 50%;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #a4a4a4;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.8px;
+      cursor: pointer;
+    }
+
+    .tab.active {
+      color: #111;
+    }
+
+    .tab.active::after {
+      content: "";
+      position: absolute;
+      left: 40px;
+      right: 40px;
+      bottom: 0;
+      height: 3px;
+      border-radius: 5px;
+      background: #111;
+    }
+
+    /* =========================
+       카드 영역
+    ========================= */
+
+    .card-section {
+      padding: 178px 15px 35px;
+    }
+
+    .id-card {
+      width: 100%;
+      max-width: 430px;
+      margin: 0 auto;
+      overflow: hidden;
+      border-radius: 27px;
+      background: #fff;
+      box-shadow: 0 5px 22px rgba(0, 0, 0, 0.06);
+    }
+
+    .card-content {
+      padding: 27px 21px 23px;
+    }
+
+    /* =========================
+       사진 영역
+    ========================= */
+
+    .photo-box {
+      width: 205px;
+      height: 260px;
+      margin: 0 auto;
+      border-radius: 15px;
+      overflow: hidden;
+      background: #e9e9e9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #a0a0a0;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    /*
+      사진을 넣고 싶다면 아래처럼 사용할 수 있어.
+
+      <img src="photo.jpg" alt="가상 프로필 사진">
+
+      실제 신분증 사진 대신 가상의 이미지를 사용해.
+    */
+
+    .photo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* =========================
+       개인정보 + QR
+    ========================= */
+
+    .info-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 26px;
+    }
+
+    .info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .name {
+      margin: 0;
+      font-size: 30px;
+      line-height: 1;
+      font-weight: 800;
+      letter-spacing: -2.5px;
+    }
+
+    .birth {
+      margin: 18px 0 0;
+      font-size: 17px;
+      font-weight: 500;
+      letter-spacing: -0.5px;
+    }
+
+    .address {
+      margin: 14px 0 0;
+      font-size: 15px;
+      line-height: 1.45;
+      font-weight: 500;
+      letter-spacing: -0.5px;
+      word-break: keep-all;
+    }
+
+    /* =========================
+       비스캔 QR 패턴
+    ========================= */
+
+    .qr-box {
+      width: 88px;
+      height: 88px;
+      flex: 0 0 88px;
+      padding: 4px;
+      border: 1px solid #ddd;
+      background: #fff;
+    }
+
+    .fake-qr {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #fff;
+
+      background-image:
+        linear-gradient(90deg, #111 2px, transparent 2px),
+        linear-gradient(#111 2px, transparent 2px);
+
+      background-size: 7px 7px;
+    }
+
+    .fake-qr::before,
+    .fake-qr::after {
+      content: "";
+      position: absolute;
+      width: 19px;
+      height: 19px;
+      background: #fff;
+      border: 4px solid #111;
+    }
+
+    .fake-qr::before {
+      top: 2px;
+      left: 2px;
+    }
+
+    .fake-qr::after {
+      right: 2px;
+      bottom: 2px;
+    }
+
+    /* =========================
+       남은 시간
+    ========================= */
+
+    .timer {
+      margin-top: 26px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 11px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #d1d1d1;
+    }
+
+    .progress {
+      width: 77%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(
+        90deg,
+        #4388df,
+        #6154dd,
+        #8327d6
+      );
+      transition: width 1s linear;
+    }
+
+    .remaining {
+      margin: 9px 0 0;
+      color: #4d7d96;
+      font-size: 16px;
+      letter-spacing: -0.5px;
+    }
+
+    .remaining strong {
+      font-weight: 800;
+    }
+
+    /* =========================
+       상세정보 버튼
+    ========================= */
+
+    .detail-button {
+      width: 100%;
+      height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #191919;
+      color: #fff;
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.7px;
+      cursor: pointer;
+    }
+
+    .detail-button:active {
+      background: #333;
+    }
+
+    /* =========================
+       운전면허증 화면
+    ========================= */
+
+    #licenseContent {
+      display: none;
+    }
+
+    .empty-card {
+      width: 100%;
+      max-width: 430px;
+      margin: 0 auto;
+      padding: 75px 20px;
+      border-radius: 27px;
+      background: #fff;
+      text-align: center;
+      color: #999;
+      font-size: 16px;
+    }
+
+    /* =========================
+       서브 화면
+    ========================= */
+
+    .sub-screen {
+      display: none;
+      min-height: 100vh;
+      background: #f2f2f2;
+    }
+
+    .sub-content {
+      padding: 20px 15px 40px;
+    }
+
+    .white-box {
+      width: 100%;
+      max-width: 430px;
+      margin: 0 auto;
+      padding: 25px 21px;
+      border-radius: 25px;
+      background: #fff;
+      box-shadow: 0 5px 20px rgba(0, 0, 0, 0.04);
+    }
+
+    .screen-heading {
+      margin: 0;
+      font-size: 25px;
+      font-weight: 800;
+      letter-spacing: -1.4px;
+    }
+
+    /* =========================
+       상세정보
+    ========================= */
+
+    .detail-item {
+      margin-top: 27px;
+    }
+
+    .detail-label {
+      margin: 0 0 7px;
+      color: #999;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .detail-value {
+      margin: 0;
+      font-size: 17px;
+      line-height: 1.5;
+      font-weight: 500;
+      word-break: keep-all;
+    }
+
+    /* =========================
+       편집
+    ========================= */
+
+    .input-group {
+      margin-top: 21px;
+    }
+
+    .input-label {
+      display: block;
+      margin-bottom: 7px;
+      color: #777;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .input {
+      width: 100%;
+      height: 50px;
+      padding: 0 14px;
+      border: 1px solid #ddd;
+      border-radius: 12px;
+      outline: none;
+      background: #fafafa;
+      color: #111;
+      font-size: 16px;
+    }
+
+    .input:focus {
+      border-color: #777;
+      background: #fff;
+    }
+
+    .save-button {
+      width: 100%;
+      height: 54px;
+      margin-top: 28px;
+      border-radius: 13px;
+      background: #111;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .cancel-button {
+      width: 100%;
+      height: 48px;
+      color: #777;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    /* =========================
+       작은 화면
+    ========================= */
+
+    @media (max-width: 380px) {
+      .card-section {
+        padding-top: 150px;
+      }
+
+      .photo-box {
+        width: 185px;
+        height: 235px;
+      }
+
+      .name {
+        font-size: 27px;
+      }
+
+      .qr-box {
+        width: 78px;
+        height: 78px;
+        flex-basis: 78px;
+      }
+
+      .tab {
+        font-size: 16px;
+      }
+
+      .tab.active::after {
+        left: 30px;
+        right: 30px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- =====================================
+       메인
+  ====================================== -->
+
+  <main id="mainScreen">
+
+    <!-- 상단바 -->
+
+    <header class="navbar">
+
+      <button
+        class="nav-button"
+        onclick="goBack()"
+        aria-label="뒤로가기"
+      >
+        <span class="back-arrow"></span>
+      </button>
+
+      <h1 class="nav-title">
+        모바일신분증
+      </h1>
+
+      <button
+        class="nav-button"
+        onclick="openEdit()"
+        aria-label="편집"
+      >
+        <span class="hamburger">
+          <span></span>
+          <span></span>
+          <span></span>
+        </span>
+      </button>
+
+    </header>
+
+
+    <!-- 탭 -->
+
+    <nav class="tabs">
+
+      <button
+        id="residentTab"
+        class="tab active"
+        onclick="changeTab('resident')"
+      >
+        주민등록증
+      </button>
+
+      <button
+        id="licenseTab"
+        class="tab"
+        onclick="changeTab('license')"
+      >
+        운전면허증
+      </button>
+
+    </nav>
+
+
+    <!-- 주민등록증 탭 -->
+
+    <section
+      id="residentContent"
+      class="card-section"
+    >
+
+      <article class="id-card">
+
+        <div class="card-content">
+
+          <!-- 가상 사진 영역 -->
+
+          <div class="photo-box">
+            가상 사진
+          </div>
+
+
+          <!-- 개인정보 -->
+
+          <div class="info-row">
+
+            <div class="info">
+
+              <h2
+                id="cardName"
+                class="name"
+              >
+                홍 길 동
+              </h2>
+
+              <p
+                id="cardBirth"
+                class="birth"
+              >
+                06.10.09
+              </p>
+
+              <p
+                id="cardAddress"
+                class="address"
+              >
+                서울특별시 테스트구 테스트로 123
+              </p>
+
+            </div>
+
+
+            <!-- 실제 스캔이 되지 않는 장식용 패턴 -->
+
+            <div class="qr-box">
+              <div class="fake-qr"></div>
+            </div>
+
+          </div>
+
+
+          <!-- 남은 시간 -->
+
+          <div class="timer">
+
+            <div class="progress-track">
+
+              <div
+                id="progressBar"
+                class="progress"
+              ></div>
+
+            </div>
+
+            <p class="remaining">
+              남은시간
+              <strong id="remainingTime">23초</strong>
+            </p>
+
+          </div>
+
+        </div>
+
+
+        <!-- 상세정보 -->
+
+        <button
+          class="detail-button"
+          onclick="openDetail()"
+        >
+          상세정보 표시
+        </button>
+
+      </article>
+
+    </section>
+
+
+    <!-- 운전면허증 탭 -->
+
+    <section
+      id="licenseContent"
+      class="card-section"
+    >
+
+      <div class="empty-card">
+        운전면허증 가상 데모 화면
+      </div>
+
+    </section>
+
+  </main>
+
+
+  <!-- =====================================
+       상세정보 화면
+  ====================================== -->
+
+  <section
+    id="detailScreen"
+    class="sub-screen"
+  >
+
+    <header class="navbar">
+
+      <button
+        class="nav-button"
+        onclick="closeDetail()"
+        aria-label="뒤로가기"
+      >
+        <span class="back-arrow"></span>
+      </button>
+
+      <h1 class="nav-title">
+        모바일신분증
+      </h1>
+
+      <div class="nav-button"></div>
+
+    </header>
+
+
+    <div class="sub-content">
+
+      <div class="white-box">
+
+        <h2 class="screen-heading">
+          상세정보
+        </h2>
+
+
+        <div class="detail-item">
+
+          <p class="detail-label">
+            성명
+          </p>
+
+          <p
+            id="detailName"
+            class="detail-value"
+          >
+            홍 길 동
+          </p>
+
+        </div>
+
+
+        <div class="detail-item">
+
+          <p class="detail-label">
+            생년월일
+          </p>
+
+          <p
+            id="detailBirth"
+            class="detail-value"
+          >
+            2006.10.09
+          </p>
+
+        </div>
+
+
+        <div class="detail-item">
+
+          <p class="detail-label">
+            주소
+          </p>
+
+          <p
+            id="detailAddress"
+            class="detail-value"
+          >
+            서울특별시 테스트구 테스트로 123
+          </p>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- =====================================
+       편집 화면
+  ====================================== -->
+
+  <section
+    id="editScreen"
+    class="sub-screen"
+  >
+
+    <header class="navbar">
+
+      <button
+        class="nav-button"
+        onclick="closeEdit()"
+        aria-label="뒤로가기"
+      >
+        <span class="back-arrow"></span>
+      </button>
+
+      <h1 class="nav-title">
+        편집
+      </h1>
+
+      <div class="nav-button"></div>
+
+    </header>
+
+
+    <div class="sub-content">
+
+      <div class="white-box">
+
+        <h2 class="screen-heading">
+          정보 편집
+        </h2>
+
+
+        <div class="input-group">
+
+          <label
+            class="input-label"
+            for="editName"
+          >
+            이름
+          </label>
+
+          <input
+            id="editName"
+            class="input"
+            type="text"
+            value="홍 길 동"
+            maxlength="20"
+          />
+
+        </div>
+
+
+        <div class="input-group">
+
+          <label
+            class="input-label"
+            for="editBirth"
+          >
+            생년월일
+          </label>
+
+          <input
+            id="editBirth"
+            class="input"
+            type="text"
+            value="06.10.09"
+            maxlength="20"
+          />
+
+        </div>
+
+
+        <div class="input-group">
+
+          <label
+            class="input-label"
+            for="editAddress"
+          >
+            주소
+          </label>
+
+          <input
+            id="editAddress"
+            class="input"
+            type="text"
+            value="서울특별시 테스트구 테스트로 123"
+            maxlength="100"
+          />
+
+        </div>
+
+
+        <button
+          class="save-button"
+          onclick="saveEdit()"
+        >
+          저장
+        </button>
+
+        <button
+          class="cancel-button"
+          onclick="closeEdit()"
+        >
+          취소
+        </button>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <script>
+    /* =====================================
+       남은 시간
+    ====================================== */
+
+    let remainingSeconds = 23;
+
+    const totalSeconds = 30;
+
+
+    function updateTimer() {
+
+      const time =
+        document.getElementById("remainingTime");
+
+      const bar =
+        document.getElementById("progressBar");
+
+
+      time.textContent =
+        remainingSeconds + "초";
+
+
+      const percentage =
+        (remainingSeconds / totalSeconds) * 100;
+
+
+      bar.style.width =
+        percentage + "%";
+    }
+
+
+    setInterval(function () {
+
+      remainingSeconds--;
+
+      if (remainingSeconds <= 0) {
+        remainingSeconds = totalSeconds;
+      }
+
+      updateTimer();
+
+    }, 1000);
+
+
+    /* =====================================
+       탭 전환
+    ====================================== */
+
+    function changeTab(type) {
+
+      const residentTab =
+        document.getElementById("residentTab");
+
+      const licenseTab =
+        document.getElementById("licenseTab");
+
+      const residentContent =
+        document.getElementById("residentContent");
+
+      const licenseContent =
+        document.getElementById("licenseContent");
+
+
+      if (type === "resident") {
+
+        residentTab.classList.add("active");
+        licenseTab.classList.remove("active");
+
+        residentContent.style.display = "block";
+        licenseContent.style.display = "none";
+
+      } else {
+
+        residentTab.classList.remove("active");
+        licenseTab.classList.add("active");
+
+        residentContent.style.display = "none";
+        licenseContent.style.display = "block";
+      }
+    }
+
+
+    /* =====================================
+       상세정보
+    ====================================== */
+
+    function openDetail() {
+
+      document.getElementById("mainScreen").style.display =
+        "none";
+
+      document.getElementById("detailScreen").style.display =
+        "block";
+    }
+
+
+    function closeDetail() {
+
+      document.getElementById("detailScreen").style.display =
+        "none";
+
+      document.getElementById("mainScreen").style.display =
+        "block";
+    }
+
+
+    /* =====================================
+       편집
+    ====================================== */
+
+    function openEdit() {
+
+      document.getElementById("mainScreen").style.display =
+        "none";
+
+      document.getElementById("editScreen").style.display =
+        "block";
+
+
+      document.getElementById("editName").value =
+        document.getElementById("cardName").textContent.trim();
+
+      document.getElementById("editBirth").value =
+        document.getElementById("cardBirth").textContent.trim();
+
+      document.getElementById("editAddress").value =
+        document.getElementById("cardAddress").textContent.trim();
+    }
+
+
+    function saveEdit() {
+
+      const name =
+        document.getElementById("editName").value.trim();
+
+      const birth =
+        document.getElementById("editBirth").value.trim();
+
+      const address =
+        document.getElementById("editAddress").value.trim();
+
+
+      if (!name || !birth || !address) {
+        alert("모든 항목을 입력해주세요.");
+        return;
+      }
+
+
+      document.getElementById("cardName").textContent =
+        name;
+
+      document.getElementById("cardBirth").textContent =
+        birth;
+
+      document.getElementById("cardAddress").textContent =
+        address;
+
+
+      document.getElementById("detailName").textContent =
+        name;
+
+      document.getElementById("detailBirth").textContent =
+        birth;
+
+      document.getElementById("detailAddress").textContent =
+        address;
+
+
+      closeEdit();
+    }
+
+
+    function closeEdit() {
+
+      document.getElementById("editScreen").style.display =
+        "none";
+
+      document.getElementById("mainScreen").style.display =
+        "block";
+    }
+
+
+    /* =====================================
+       뒤로가기
+    ====================================== */
+
+    function goBack() {
+
+      const detailOpen =
+        document.getElementById("detailScreen").style.display ===
+        "block";
+
+      const editOpen =
+        document.getElementById("editScreen").style.display ===
+        "block";
+
+
+      if (detailOpen) {
+
+        closeDetail();
+
+      } else if (editOpen) {
+
+        closeEdit();
+
+      } else {
+
+        history.back();
+      }
+    }
+
+
+    /* 초기 실행 */
+
+    updateTimer();
+  </script>
+
+</body>
+</html>
