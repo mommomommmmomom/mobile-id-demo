@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+  />
+  <title>모바일신분증</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100vh;
+      background: #f0f2f5;
+      color: #000;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif;
+    }
+
+    button {
+      border: 0;
+      padding: 0;
+      background: transparent;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    /* =========================
+       상단바
+    ========================= */
+    .navbar {
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      background: #f0f2f5;
+    }
+
+    .nav-btn {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+
+    .nav-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .back-arrow {
+      width: 10px;
+      height: 10px;
+      border-left: 2px solid #000;
+      border-bottom: 2px solid #000;
+      transform: rotate(45deg);
+    }
+
+    .hamburger {
+      width: 20px;
+      height: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      pointer-events: none; /* dblclick 이벤트를 버튼 상위에서 매끄럽게 처리 */
+    }
+
+    .hamburger span {
+      width: 100%;
+      height: 2px;
+      background: #000;
+      border-radius: 1px;
+    }
+
+    /* =========================
+       탭
+    ========================= */
+    .tabs {
+      display: flex;
+      padding: 0 16px;
+      gap: 20px;
+      background: #f0f2f5;
+      border-bottom: 1px solid #e5e5e5;
+    }
+
+    .tab {
+      padding: 10px 0;
+      font-size: 16px;
+      font-weight: 600;
+      color: #999;
+      position: relative;
+    }
+
+    .tab.active {
+      color: #000;
+      font-weight: 700;
+    }
+
+    .tab.active::after {
+      content: "";
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: #000;
+    }
+
+    /* =========================
+       메인 카드 컨테이너
+    ========================= */
+    .container {
+      padding: 30px 20px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 360px;
+      background: #fff;
+      border-radius: 20px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-body {
+      padding: 24px;
+      flex: 1;
+    }
+
+    /* 사진 */
+    .photo-wrapper {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 24px;
+    }
+
+    .photo-box {
+      width: 160px;
+      height: 200px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #e9e9e9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .photo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* 이름 & 메인 라벨 */
+    .user-name {
+      font-size: 26px;
+      font-weight: 800;
+      margin: 0 0 12px 0;
+      letter-spacing: -0.5px;
+    }
+
+    /* =========================
+       모드 1: QR 모드
+    ========================= */
+    .qr-mode-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .info-text {
+      flex: 1;
+    }
+
+    .birth-short {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0 0 6px 0;
+    }
+
+    .addr-short {
+      font-size: 14px;
+      color: #333;
+      margin: 0;
+      line-height: 1.4;
+    }
+
+    .qr-img {
+      width: 100px;
+      height: 100px;
+      object-fit: contain;
+    }
+
+    /* 타이머 바 */
+    .timer-container {
+      margin-top: 24px;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 6px;
+      background: #e5e5e5;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      width: 76%;
+      height: 100%;
+      background: linear-gradient(90deg, #4c82f7, #8054f7);
+      border-radius: 3px;
+      transition: width 1s linear;
+    }
+
+    .timer-text {
+      margin-top: 8px;
+      font-size: 14px;
+      color: #76808e;
+    }
+
+    .timer-text strong {
+      color: #4c82f7;
+      font-weight: 700;
+    }
+
+    /* =========================
+       모드 2: 상세정보 모드
+    ========================= */
+    .detail-mode-content {
+      display: none;
+    }
+
+    .rrn-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .rrn-text {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+
+    /* 토글 스위치 */
+    .toggle-switch {
+      position: relative;
+      display: inline-block;
+      width: 46px;
+      height: 26px;
+    }
+
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: #ccc;
+      transition: .3s;
+      border-radius: 26px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 20px;
+      width: 20px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: .3s;
+      border-radius: 50%;
+    }
+
+    input:checked + .slider {
+      background-color: #000;
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(20px);
+    }
+
+    .detail-addr {
+      font-size: 15px;
+      color: #222;
+      line-height: 1.45;
+      margin-bottom: 16px;
+      white-space: pre-line;
+    }
+
+    .issue-date {
+      font-size: 15px;
+      font-weight: 700;
+      color: #222;
+      margin: 0 0 4px 0;
+    }
+
+    .issue-auth {
+      font-size: 14px;
+      color: #888;
+      margin: 0;
+    }
+
+    /* =========================
+       하단 블랙 버튼
+    ========================= */
+    .bottom-btn {
+      width: 100%;
+      height: 56px;
+      background: #1a1a1a;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: -0.3px;
+    }
+
+    .bottom-btn:active {
+      background: #333;
+    }
+
+    /* =========================
+       편집 모달 (더블클릭시 표시)
+    ========================= */
+    .edit-modal-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+    }
+
+    .edit-modal-overlay.active {
+      display: flex;
+    }
+
+    .edit-modal {
+      background: #fff;
+      width: 100%;
+      max-width: 380px;
+      max-height: 90vh;
+      border-radius: 16px;
+      padding: 20px;
+      overflow-y: auto;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+
+    .edit-modal h2 {
+      margin-top: 0;
+      margin-bottom: 16px;
+      font-size: 18px;
+      font-weight: 700;
+      border-bottom: 1px solid #eee;
+      padding-bottom: 10px;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #666;
+      margin-bottom: 4px;
+    }
+
+    .form-group input, .form-group textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+
+    .form-group textarea {
+      resize: vertical;
+      height: 50px;
+    }
+
+    .modal-btn-group {
+      display: flex;
+      gap: 8px;
+      margin-top: 20px;
+    }
+
+    .modal-btn {
+      flex: 1;
+      height: 42px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .btn-save {
+      background: #000;
+      color: #fff;
+    }
+
+    .btn-cancel {
+      background: #e5e5e5;
+      color: #333;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 상단바 -->
+  <header class="navbar">
+    <button class="nav-btn" aria-label="뒤로가기">
+      <span class="back-arrow"></span>
+    </button>
+    <div class="nav-title">모바일신분증</div>
+    
+    <!-- 더블클릭 이벤트가 연결된 메뉴 버튼 -->
+    <button class="nav-btn" aria-label="메뉴" id="menuBtn">
+      <div class="hamburger">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+    </button>
+  </header>
+
+  <!-- 탭 -->
+  <nav class="tabs">
+    <div class="tab active">주민등록증</div>
+    <div class="tab">운전면허증</div>
+  </nav>
+
+  <!-- 카드 영역 -->
+  <div class="container">
+    <div class="card">
+      <div class="card-body">
+
+        <!-- 프로필 사진 -->
+        <div class="photo-wrapper">
+          <div class="photo-box">
+            <img src="https://via.placeholder.com/160x200" alt="신분증 사진" id="profileImg" />
+          </div>
+        </div>
+
+        <!-- 이름 -->
+        <h1 class="user-name" id="userName">이가영</h1>
+
+        <!-- 1. QR 화면 모드 -->
+        <div id="qrMode" class="qr-mode-content">
+          <div class="info-text">
+            <div class="birth-short" id="birthShort">06.10.09</div>
+            <p class="addr-short" id="shortAddr">서울 동대문 용두동</p>
+          </div>
+          <!-- QR 이미지 -->
+          <img
+            class="qr-img"
+            src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=MobileIDDemo"
+            alt="QR코드"
+          />
+        </div>
+
+        <!-- 2. 상세정보 화면 모드 -->
+        <div id="detailMode" class="detail-mode-content">
+          <div class="rrn-row">
+            <span class="rrn-text" id="rrnText">061009 - 4******</span>
+            <!-- 뒷자리 마스킹 해제 토글 스위치 -->
+            <label class="toggle-switch">
+              <input type="checkbox" id="rrnToggle" onchange="toggleRRN()" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="detail-addr" id="fullAddr">서울 동대문 용두동 무학로 91
+e편한세상 청계센트럴포레 507동 902호</div>
+
+          <div class="issue-date" id="issueDate">2024.07.23</div>
+          <p class="issue-auth" id="issueAuth">서울특별시 동대문구청장</p>
+        </div>
+
+        <!-- 남은시간 타이머 (QR 모드에서만 동작) -->
+        <div id="timerBox" class="timer-container">
+          <div class="progress-bar-bg">
+            <div id="progressFill" class="progress-bar-fill"></div>
+          </div>
+          <div class="timer-text">
+            남은시간 <strong id="timerSec">23초</strong>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- 하단 전환 버튼 -->
+      <button id="toggleBtn" class="bottom-btn" onclick="toggleViewMode()">
+        상세정보 표시
+      </button>
+    </div>
+  </div>
+
+  <!-- 편집 모달 창 -->
+  <div class="edit-modal-overlay" id="editModal">
+    <div class="edit-modal">
+      <h2>신분증 정보 편집</h2>
+      
+      <div class="form-group">
+        <label>사진 변경 (파일 선택)</label>
+        <input type="file" id="inputPhotoFile" accept="image/*" />
+      </div>
+
+      <div class="form-group">
+        <label>이름</label>
+        <input type="text" id="inputName" value="이가영" />
+      </div>
+
+      <div class="form-group">
+        <label>주민번호 앞자리 (6자리)</label>
+        <input type="text" id="inputRrnFront" value="061009" maxlength="6" />
+      </div>
+
+      <div class="form-group">
+        <label>주민번호 뒷자리 (7자리)</label>
+        <input type="text" id="inputRrnBack" value="4414416" maxlength="7" />
+      </div>
+
+      <div class="form-group">
+        <label>짧은 주소 (QR 모드용)</label>
+        <input type="text" id="inputShortAddr" value="서울 동대문 용두동" />
+      </div>
+
+      <div class="form-group">
+        <label>상세 주소 (상세 모드용)</label>
+        <textarea id="inputFullAddr">서울 동대문 용두동 무학로 91
+e편한세상 청계센트럴포레 507동 902호</textarea>
+      </div>
+
+      <div class="form-group">
+        <label>발급일자</label>
+        <input type="text" id="inputIssueDate" value="2024.07.23" />
+      </div>
+
+      <div class="form-group">
+        <label>발급기관</label>
+        <input type="text" id="inputIssueAuth" value="서울특별시 동대문구청장" />
+      </div>
+
+      <div class="modal-btn-group">
+        <button class="modal-btn btn-cancel" onclick="closeEditModal()">취소</button>
+        <button class="modal-btn btn-save" onclick="saveEditData()">저장하기</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =====================================
+       전역 데이터 변수
+    ====================================== */
+    let rrnFrontData = "061009";
+    let rrnBackData = "4414416";
+
+    /* =====================================
+       막대 3개 버튼 더블클릭 이벤트 토글
+    ====================================== */
+    const menuBtn = document.getElementById("menuBtn");
+    const editModal = document.getElementById("editModal");
+
+    menuBtn.addEventListener("dblclick", function () {
+      if (editModal.classList.contains("active")) {
+        closeEditModal();
+      } else {
+        openEditModal();
+      }
+    });
+
+    function openEditModal() {
+      editModal.classList.add("active");
+    }
+
+    function closeEditModal() {
+      editModal.classList.remove("active");
+    }
+
+    /* =====================================
+       편집 데이터 저장 및 화면 반영
+    ====================================== */
+    function saveEditData() {
+      // 1. 이름
+      const newName = document.getElementById("inputName").value;
+      if (newName) document.getElementById("userName").textContent = newName;
+
+      // 2. 주민번호
+      const newFront = document.getElementById("inputRrnFront").value;
+      const newBack = document.getElementById("inputRrnBack").value;
+      if (newFront) rrnFrontData = newFront;
+      if (newBack) rrnBackData = newBack;
+
+      // QR 모드 생년월일 (YY.MM.DD)
+      if (rrnFrontData.length === 6) {
+        document.getElementById("birthShort").textContent = 
+          rrnFrontData.substring(0, 2) + "." + 
+          rrnFrontData.substring(2, 4) + "." + 
+          rrnFrontData.substring(4, 6);
+      }
+
+      // 토글 스위치 상태에 맞춰 주민번호 다시 그리기
+      toggleRRN();
+
+      // 3. 주소
+      document.getElementById("shortAddr").textContent = document.getElementById("inputShortAddr").value;
+      document.getElementById("fullAddr").textContent = document.getElementById("inputFullAddr").value;
+
+      // 4. 발급 정보
+      document.getElementById("issueDate").textContent = document.getElementById("inputIssueDate").value;
+      document.getElementById("issueAuth").textContent = document.getElementById("inputIssueAuth").value;
+
+      // 5. 사진 파일 반영
+      const photoFileInput = document.getElementById("inputPhotoFile");
+      if (photoFileInput.files && photoFileInput.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          document.getElementById("profileImg").src = e.target.result;
+        };
+        reader.readAsDataURL(photoFileInput.files[0]);
+      }
+
+      closeEditModal();
+    }
+
+    /* =====================================
+       화면 모드 전환 (QR ↔ 상세정보)
+    ====================================== */
+    let isDetailView = false;
+
+    function toggleViewMode() {
+      isDetailView = !isDetailView;
+
+      const qrMode = document.getElementById("qrMode");
+      const detailMode = document.getElementById("detailMode");
+      const timerBox = document.getElementById("timerBox");
+      const toggleBtn = document.getElementById("toggleBtn");
+
+      if (isDetailView) {
+        qrMode.style.display = "none";
+        detailMode.style.display = "block";
+        timerBox.style.display = "none";
+        toggleBtn.textContent = "QR정보 표시";
+      } else {
+        qrMode.style.display = "flex";
+        detailMode.style.display = "none";
+        timerBox.style.display = "block";
+        toggleBtn.textContent = "상세정보 표시";
+      }
+    }
+
+    /* =====================================
+       주민등록번호 마스킹 토글 (4****** ↔ 실제 뒷자리)
+    ====================================== */
+    function toggleRRN() {
+      const toggle = document.getElementById("rrnToggle");
+      const rrnText = document.getElementById("rrnText");
+
+      if (toggle.checked) {
+        rrnText.textContent = rrnFrontData + " - " + rrnBackData;
+      } else {
+        const maskedBack = rrnBackData.charAt(0) + "******";
+        rrnText.textContent = rrnFrontData + " - " + maskedBack;
+      }
+    }
+
+    /* =====================================
+       타이머 기능
+    ====================================== */
+    let remainingSeconds = 23;
+    const totalSeconds = 30;
+
+    function updateTimer() {
+      const timerSec = document.getElementById("timerSec");
+      const progressFill = document.getElementById("progressFill");
+
+      timerSec.textContent = remainingSeconds + "초";
+      const percentage = (remainingSeconds / totalSeconds) * 100;
+      progressFill.style.width = percentage + "%";
+    }
+
+    setInterval(function () {
+      if (!isDetailView) {
+        remainingSeconds--;
+        if (remainingSeconds <= 0) {
+          remainingSeconds = totalSeconds;
+        }
+        updateTimer();
+      }
+    }, 1000);
+
+    updateTimer();
+  </script>
+</body>
+</html>
